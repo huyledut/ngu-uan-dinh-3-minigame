@@ -21,14 +21,16 @@
   }
   Presentation.onEnter('s-game', GameView.enter);
   Presentation.onLeave('s-game', GameView.leave);
-  // game intro: confetti cannons as the title lands, then lotus petals while the slide is up
-  var introTimer = null;
+  // game intro: big confetti cannons as the title lands, repeating until the slide changes; lotus petals too
+  var introStart = null, introLoop = null;
+  var fireIntro = function () { Fx.cannons(55, { size: 2, speed: 1750 }); };
+  var stopIntro = function () { clearTimeout(introStart); clearInterval(introLoop); };
   Presentation.onEnter('s-15', function () {
-    clearTimeout(introTimer);
-    introTimer = setTimeout(function () { Fx.cannons(70); }, 700);
+    stopIntro();
+    introStart = setTimeout(function () { fireIntro(); introLoop = setInterval(fireIntro, 2500); }, 700);
     Fx.petals(true);
   });
-  Presentation.onLeave('s-15', function () { clearTimeout(introTimer); Fx.petals(false); });
+  Presentation.onLeave('s-15', function () { stopIntro(); Fx.petals(false); });
   // background music and opening sting per slide (the game slide manages its own music)
   Array.prototype.forEach.call(document.querySelectorAll('section.slide'), function (s) {
     Presentation.onEnter(s.id, function () { Sfx.slide(s.id); });

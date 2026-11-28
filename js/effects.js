@@ -10,7 +10,7 @@
   var GRAVITY = 1500;          // px/s² at 1080p
   var DRAG = 1.6;              // per second (confetti)
 
-  /* opts: x, y, angle (deg, -90 = up), spread (deg), speed (px/s at 1080p), scale, kind, rand */
+  /* opts: x, y, angle (deg, -90 = up), spread (deg), speed (px/s at 1080p), scale, size (×), kind, rand */
   function makeParticle(o) {
     var r = o.rand || Math.random, kind = o.kind || (r() < 0.5 ? 'rect' : r() < 0.6 ? 'circle' : 'strip');
     var a = (o.angle + (r() - 0.5) * (o.spread || 0)) * Math.PI / 180;
@@ -19,7 +19,7 @@
     return {
       kind: kind, x: o.x, y: o.y,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      size: (petal ? 16 + r() * 10 : 9 + r() * 9) * o.scale,
+      size: (petal ? 16 + r() * 10 : 9 + r() * 9) * o.scale * (o.size || 1),
       color: petal ? PETALS[Math.floor(r() * PETALS.length)] : COLORS[Math.floor(r() * COLORS.length)],
       rot: r() * Math.PI * 2, vr: (r() - 0.5) * (petal ? 3 : 12),
       tilt: r() * Math.PI * 2, vt: 4 + r() * 6,
@@ -124,7 +124,8 @@
     /* burst of confetti from a point in window pixels */
     burst: function (x, y, opts) {
       opts = opts || {};
-      add({ x: x, y: y, angle: opts.angle == null ? -90 : opts.angle, spread: opts.spread || 80, speed: opts.speed || 950 }, opts.count || 90);
+      add({ x: x, y: y, angle: opts.angle == null ? -90 : opts.angle, spread: opts.spread || 80, speed: opts.speed || 950,
+        size: opts.size || 1 }, opts.count || 90);
     },
     /* burst from the centre (or top edge) of an element */
     fromEl: function (el, opts) {
@@ -132,11 +133,12 @@
       var r = el.getBoundingClientRect();
       Fx.burst(r.left + r.width / 2, r.top + r.height * 0.35, opts);
     },
-    /* two cannons from the bottom corners */
-    cannons: function (count) {
-      var W = window.innerWidth, H = window.innerHeight;
-      Fx.burst(0, H, { angle: -62, spread: 34, speed: 1500, count: count || 110 });
-      Fx.burst(W, H, { angle: -118, spread: 34, speed: 1500, count: count || 110 });
+    /* two cannons from the bottom corners; opts: count (each), size (×), speed */
+    cannons: function (count, opts) {
+      opts = opts || {};
+      var W = window.innerWidth, H = window.innerHeight, sp = opts.speed || 1500, sz = opts.size || 1;
+      Fx.burst(0, H, { angle: -62, spread: 34, speed: sp, size: sz, count: count || 110 });
+      Fx.burst(W, H, { angle: -118, spread: 34, speed: sp, size: sz, count: count || 110 });
     },
     /* confetti raining from the top for a while */
     rain: function (seconds) {
@@ -157,7 +159,8 @@
       for (var i = 0; i < 6; i++) setTimeout(drop, i * 180);
       petalTimer = setInterval(drop, 420);
     },
-    clear: function () { parts = []; Fx.petals(false); }
+    clear: function () { parts = []; Fx.petals(false); },
+    count: function () { return parts.length; }
   };
   root.Fx = Fx;
 })(this);

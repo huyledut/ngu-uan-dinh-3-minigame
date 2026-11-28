@@ -52,7 +52,7 @@ Sang slide khác thì nhạc của slide cũ tắt.
 
 ## Hiệu ứng
 
-- Slide giới thiệu trò chơi: tiêu đề bay lên, vệt sáng vàng lướt qua chữ, pháo giấy bắn từ hai góc dưới, cánh sen rơi nhẹ.
+- Slide giới thiệu trò chơi: tiêu đề bay lên, vệt sáng vàng lướt qua chữ, pháo giấy cỡ lớn bắn từ hai góc dưới mỗi 2,5 giây cho tới khi chuyển slide, cánh sen rơi nhẹ.
 - Trả lời đúng (câu khởi động, câu chính, câu phụ): pháo giấy bung ra từ ô đáp án đúng.
 - Lên tới Đỉnh Pháp Bảo: hai ống pháo giấy, mưa giấy và cánh sen rơi.
 
