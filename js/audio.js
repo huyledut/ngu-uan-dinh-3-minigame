@@ -49,7 +49,7 @@
   }
 
   /* ---------- browser player ---------- */
-  var muted = false, els = {}, current = null, wanted = null, fades = {}, log = [];
+  var muted = false, els = {}, current = null, wanted = null, fades = {}, log = [], blocked = {};
   try { muted = localStorage.getItem('nguuan-muted') === '1'; } catch (e) { /* storage unavailable */ }
 
   function el(name) {
@@ -80,9 +80,13 @@
     a.volume = SOUNDS[name].vol;
     note('play ' + name);
     var p = a.play();
-    if (p && p.catch) p.catch(function () { /* blocked until the first key press */ });
+    delete blocked[name];
+    if (p && p.catch) p.catch(function (err) {   // blocked until the first key press: remember when it should have started
+      if (err && err.name === 'NotAllowedError') blocked[name] = Date.now();
+    });
   }
   function stop(name) {
+    delete blocked[name];
     var a = els[name];
     if (a && !a.paused) { a.pause(); a.onended = null; note('stop ' + name); }
   }
@@ -112,8 +116,21 @@
     if (p && p.then) p.then(started, function () { if (current === mine) current = null; });
     else started();
   }
-  // Browsers block sound until the first key press/click: retry the wanted music then.
-  function unlock() { if (wanted && current !== wanted) music(wanted); }
+  /* Browsers block sound until the first key press/click (e.g. after reloading in the middle of a
+   * question). Then: start the wanted music, and resume blocked sounds at the point they would have
+   * reached, so the countdown stays in step with the timer. */
+  function unlock() {
+    if (wanted && current !== wanted) music(wanted);
+    Object.keys(blocked).forEach(function (n) {
+      var a = els[n], elapsed = (Date.now() - blocked[n]) / 1000;
+      delete blocked[n];
+      if (muted || (a.duration && elapsed > a.duration - 0.3)) return;
+      try { a.currentTime = elapsed; } catch (e) { /* not loaded yet */ }
+      note('resume ' + n);
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { /* still blocked */ });
+    });
+  }
   document.addEventListener('keydown', unlock, true);
   document.addEventListener('pointerdown', unlock, true);
 
