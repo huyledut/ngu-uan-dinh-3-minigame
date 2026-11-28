@@ -10,7 +10,6 @@
     welcome:   { src: A + 'nhac-chao-mung.m4a', vol: 0.45, loop: true },      // cover
     rules:     { src: A + 'nhac-nen-luat-choi.mp3', vol: 0.4, loop: true },   // game intro slide
     award:     { src: A + 'nhac-chao-mung.m4a', vol: 0.35, loop: true },      // after the victory sting
-    bell:      { src: A + 'chuong-vang-3s.mp3', vol: 0.85 },                  // opening the game intro
     chime:     { src: A + 'chuyen-slide.wav', vol: 0.8 },                     // entering the map
     start:     { src: A + 'khoi-hanh.mp3', vol: 0.75 },                       // the journey begins
     countdown: { src: A + 'dem-nguoc-15s.wav', vol: 0.8 },                    // starts with every question
@@ -21,7 +20,7 @@
     victory:   { src: A + 'chien-thang-olympia.mp3', vol: 0.8 }
   };
   var SLIDE_MUSIC = { 's-cover': 'welcome', 's-15': 'rules' };
-  var SLIDE_STING = { 's-15': 'bell', 's-game': 'chime' };
+  var SLIDE_STING = { 's-game': 'chime' };
   var QUESTION_SOUNDS = ['countdown', 'start'];
   var QUESTION_SECONDS = 15;   // every question; the countdown track's finale lands on 0
 

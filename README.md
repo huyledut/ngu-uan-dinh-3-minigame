@@ -40,7 +40,7 @@ Mỗi câu hỏi 15 giây. Trả lời sai câu chính thì đi đường vòng 
 | Lúc nào | Âm thanh |
 |---|---|
 | Slide bìa | Nhạc chào mừng (lặp) |
-| Slide giới thiệu trò chơi | Tiếng chuông vàng, rồi nhạc nền luật chơi (lặp) |
+| Slide giới thiệu trò chơi | Nhạc nền luật chơi (lặp) |
 | Vào bản đồ | Tiếng chuyển slide |
 | Bắt đầu hành trình | Nhạc khởi hành |
 | Mỗi câu hỏi | Nhạc đếm ngược 15 giây, chạy cùng đồng hồ |
