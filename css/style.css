@@ -1,0 +1,112 @@
+/* ============ Tokens ============ */
+:root {
+  --leaf: #3FA45B; --leaf-soft: #BFE3B4; --forest: #14513D;
+  --sky: #4BA9DC; --sky-soft: #DCEFF8; --sky-deep: #1E6FA0;
+  --white: #FFFFFF; --cloud: #F6FAF7; --sun: #F6C445; --sun-soft: #FFEFB8;
+  --lotus: #E9799B; --lotus-soft: #FBD8E3;
+  --ink: #1C3A33; --muted: #5F7C73; --clay: #C8553D;
+  --font: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --fast: 300ms; --base: 700ms; --slow: 1200ms; --cinematic: 2000ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #EAF2EE; }
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* ============ Stage (fixed 1920×1080, scaled to fit) ============ */
+.stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--k, 1)); transform-origin: center;
+  background: var(--cloud); overflow: hidden;
+}
+
+/* ============ Slides & transitions ============ */
+.slide {
+  position: absolute; inset: 0; overflow: hidden; background: var(--cloud);
+  opacity: 0; visibility: hidden; transform: scale(1.03); filter: blur(6px);
+  transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease),
+              filter var(--slow) var(--ease), visibility 0s linear var(--slow);
+}
+.slide.active {
+  opacity: 1; visibility: visible; transform: none; filter: none; z-index: 2;
+  transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease),
+              filter var(--slow) var(--ease), visibility 0s;
+}
+.frag { opacity: 0; transform: translateY(24px); transition: opacity var(--base) var(--ease), transform var(--base) var(--ease); }
+.frag.on { opacity: 1; transform: none; }
+
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kb { transform-origin: 50% 50%; }
+.slide.active .kb { animation: kb 20s linear forwards; }
+@keyframes kb { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* Missing photo → light background, text stays readable */
+.no-img .bg, .no-img .shade { display: none; }
+.slide.no-img { background: linear-gradient(135deg, var(--cloud), var(--sky-soft)); }
+
+/* ============ Typography ============ */
+.kicker { font-size: 24px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--leaf); }
+.title { font-size: 96px; font-weight: 800; line-height: 1.02; color: var(--forest); letter-spacing: -.01em; }
+
+/* light text on dark photo */
+.on-dark, .on-dark .title { color: #fff; }
+.no-img .on-dark, .no-img .on-dark .title { color: var(--forest); }
+.shade { position: absolute; inset: 0; }
+
+/* Cover */
+#s-cover .tag {
+  position: absolute; right: 56px; bottom: 44px; text-align: right; background: rgba(255, 255, 255, .78);
+  backdrop-filter: blur(6px); border-radius: 18px; padding: 16px 26px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .45);
+}
+#s-cover .tag b { display: block; font-size: 26px; font-weight: 700; color: var(--forest); }
+#s-cover .tag span { display: block; margin-top: 4px; font-size: 24px; font-weight: 500; color: var(--sky-deep); }
+
+/* Game intro */
+#s-15 .shade { background: linear-gradient(0deg, rgba(8, 30, 22, .86), rgba(8, 30, 22, .25) 55%, rgba(8, 30, 22, .1)); }
+#s-15 .block { position: absolute; left: 120px; right: 120px; bottom: 90px; display: grid; gap: 18px; }
+#s-15 .title { font-size: 76px; }
+#s-15 .rules { display: grid; gap: 12px; margin-top: 10px; }
+#s-15 .rules div { font-size: 32px; color: #fff; }
+#s-15 .rules b { color: var(--sun); }
+
+/* intro entrance: title rises, then a golden shine sweeps across it */
+#s-15.active .kicker { animation: rise var(--base) var(--ease) .2s both; }
+#s-15 .title {
+  justify-self: start;   /* box hugs the text so the shine crosses the letters */
+  background: linear-gradient(100deg, #fff 0%, #fff 40%, #FFE9A8 48%, #F6C445 50%, #FFE9A8 52%, #fff 60%, #fff 100%);
+  background-size: 300% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .35));
+}
+#s-15.active .title { animation: rise var(--slow) var(--ease) .35s both, shine 2.6s ease-in-out 1.3s 2 both; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.no-img#s-15 .title { background: none; color: var(--forest); filter: none; }
+
+/* confetti / petals canvas (js/effects.js) above everything, never blocks clicks */
+.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1000; pointer-events: none; }
+
+/* ============ Chrome: progress, counter, nav buttons ============ */
+.progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--sun); z-index: 50; transition: width var(--base) var(--ease); }
+.counter { position: absolute; right: 26px; bottom: 16px; font-size: 22px; font-weight: 600; color: var(--muted); z-index: 50; opacity: .7; }
+.navbtn {
+  position: absolute; top: 50%; width: 72px; height: 72px; margin-top: -36px; border: 0; border-radius: 50%; z-index: 60;
+  background: rgba(255, 255, 255, .75); color: var(--forest); font-size: 40px; cursor: pointer; opacity: 0; transition: opacity var(--fast);
+}
+.stage:hover .navbtn { opacity: .85; }
+.navbtn.prev { left: 22px; } .navbtn.next { right: 22px; }
+.toast {
+  position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 80; background: rgba(20, 81, 61, .9); color: #fff;
+  font-size: 26px; padding: 12px 26px; border-radius: 99px; opacity: 0; transition: opacity var(--fast); pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide { transform: none; filter: none; }
+  .frag { transform: none; }
+  .slide.active .kb, #s-15.active .title, #s-15.active .kicker { animation: none; }
+}
+
+/* Screenshot / check mode (index.html?all): everything revealed, no transitions */
+.no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
